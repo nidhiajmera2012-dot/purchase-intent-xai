@@ -1,0 +1,31 @@
+data_path: dataset/ecommerce_sessions.csv
+target: Converted
+random_seed: 42
+test_size: 0.2
+threshold: 0.5
+
+categorical_cols:
+  - OperatingSystems
+  - Browser
+  - Region
+  - TrafficType
+  - VisitorType
+  - Month
+  - Weekend
+
+numeric_cols:
+  - Administrative
+  - Administrative_Duration
+  - Informational
+  - Informational_Duration
+  - ProductRelated
+  - ProductRelated_Duration
+  - BounceRates
+  - ExitRates
+  - PageValues
+  - SpecialDay
+
+log_transform_cols:
+  - Administrative_Duration
+  - Informational_Duration
+  - ProductRelated_Duration
