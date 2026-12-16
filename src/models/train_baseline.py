@@ -1,3 +1,5 @@
+from pathlib import Path
+import joblib
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
@@ -64,3 +66,8 @@ logger.info("F1:        %.3f", f1_score(y_test, predictions))
 logger.info("ROC-AUC:   %.3f", roc_auc_score(y_test, probabilities))
 logger.info("PR-AUC:    %.3f", average_precision_score(y_test, probabilities))
 logger.info("Confusion matrix:\n%s", confusion_matrix(y_test, predictions))
+
+# 7. save the whole pipeline (preprocessing + model) to a file
+Path("models").mkdir(exist_ok=True)
+joblib.dump(pipeline, "models/baseline.joblib")
+logger.info("Saved model to models/baseline.joblib")
