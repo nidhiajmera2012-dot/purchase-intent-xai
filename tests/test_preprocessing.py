@@ -1,12 +1,16 @@
 import numpy as np
 
 from src.data.loader import load_config, load_data
+from src.features.engineering import add_features
 from src.preprocessing.pipeline import build_preprocessor
 
 
 def get_features(config):
-    df = load_data(config)
-    return df[config["categorical_cols"] + config["numeric_cols"]]
+    df = add_features(load_data(config))
+    cols = (
+        config["categorical_cols"] + config["numeric_cols"] + config["engineered_cols"]
+    )
+    return df[cols]
 
 
 def test_preprocessor_output_has_no_missing_values():

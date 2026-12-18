@@ -8,7 +8,8 @@ def build_preprocessor(config: dict) -> ColumnTransformer:
     """Build the preprocessing step (encode categories, scale numbers)."""
     cat_cols = config["categorical_cols"]
     log_cols = config["log_transform_cols"]
-    other_num_cols = [c for c in config["numeric_cols"] if c not in log_cols]
+    all_num_cols = config["numeric_cols"] + config["engineered_cols"]
+    other_num_cols = [c for c in all_num_cols if c not in log_cols]
 
     # skewed duration columns: log1p first, then scale
     log_pipe = Pipeline(

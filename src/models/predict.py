@@ -2,6 +2,7 @@ import joblib
 import pandas as pd
 
 from src.data.loader import load_config
+from src.features.engineering import add_features
 from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -12,8 +13,10 @@ pipeline = joblib.load("models/baseline.joblib")
 
 def predict_session(session: dict) -> float:
     """Return the purchase probability for one session."""
-    row = pd.DataFrame([session])
-    row = row[config["categorical_cols"] + config["numeric_cols"]]
+    row = add_features(pd.DataFrame([session]))
+    row = row[
+        config["categorical_cols"] + config["numeric_cols"] + config["engineered_cols"]
+    ]
     return float(pipeline.predict_proba(row)[0, 1])
 
 

@@ -25,7 +25,16 @@ numeric_cols:
   - PageValues
   - SpecialDay
 
+engineered_cols:
+  - TotalPages
+  - TotalDuration
+  - AvgTimePerProductPage
+  - ProductPageShare
+  - IsReturning
+
 log_transform_cols:
   - Administrative_Duration
   - Informational_Duration
   - ProductRelated_Duration
+  - TotalDuration
+  - AvgTimePerProductPage

@@ -15,16 +15,23 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 
 from src.data.loader import load_config, load_data
+from src.features.engineering import add_features
 from src.preprocessing.pipeline import build_preprocessor
 from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
 
 # 1. load config and data
+# 1. load config and data
 config = load_config()
 df = load_data(config)
 
-X = df[config["categorical_cols"] + config["numeric_cols"]]
+df = add_features(df)
+
+feature_cols = (
+    config["categorical_cols"] + config["numeric_cols"] + config["engineered_cols"]
+)
+X = df[feature_cols]
 y = df[config["target"]]
 
 # 2. split (stratify keeps the 15.7% buyer share in both parts)
