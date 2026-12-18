@@ -23,6 +23,6 @@ def test_preprocessor_handles_unseen_category():
     preprocessor = build_preprocessor(config).fit(X)
 
     new_row = X.iloc[[0]].copy()
-    new_row["Browser"] = 999   # a browser ID never seen in training
+    new_row["Browser"] = 999  # a browser ID never seen in training
     result = preprocessor.transform(new_row)
     assert result.shape[0] == 1

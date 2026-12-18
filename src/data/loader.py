@@ -24,9 +24,7 @@ def load_data(config: dict) -> pd.DataFrame:
 
     df = pd.read_csv(csv_path)
 
-    expected = (
-        config["categorical_cols"] + config["numeric_cols"] + [config["target"]]
-    )
+    expected = config["categorical_cols"] + config["numeric_cols"] + [config["target"]]
     missing = [c for c in expected if c not in df.columns]
     if missing:
         logger.error("Missing columns: %s", missing)

@@ -38,5 +38,7 @@ if __name__ == "__main__":
         "Weekend": False,
     }
     probability = predict_session(session)
-    decision = "Likely to buy" if probability >= config["threshold"] else "Not likely to buy"
+    decision = (
+        "Likely to buy" if probability >= config["threshold"] else "Not likely to buy"
+    )
     logger.info("Purchase probability: %.3f -> %s", probability, decision)
