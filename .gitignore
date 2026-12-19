@@ -5,3 +5,6 @@ __pycache__/
 models/*.joblib
 .env
 .vscode/
+catboost_info/
+mlruns/
+mlflow.db
