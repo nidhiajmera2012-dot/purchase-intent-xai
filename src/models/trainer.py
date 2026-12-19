@@ -56,7 +56,7 @@ def make_model(name: str, seed: int, scale_pos_weight: float):
             verbose=-1,
         )
     if name == "CatBoost":
-                return CatBoostClassifier(
+        return CatBoostClassifier(
             iterations=300,
             learning_rate=0.1,
             auto_class_weights="Balanced",

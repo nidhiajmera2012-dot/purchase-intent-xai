@@ -14,7 +14,7 @@ def build_preprocessor(config: dict) -> ColumnTransformer:
     # skewed duration columns: log1p first, then scale
     log_pipe = Pipeline(
         [
-            ("log", FunctionTransformer(np.log1p)),
+            ("log", FunctionTransformer(np.log1p, feature_names_out="one-to-one")),
             ("scale", StandardScaler()),
         ]
     )
