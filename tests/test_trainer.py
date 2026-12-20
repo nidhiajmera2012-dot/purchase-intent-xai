@@ -19,3 +19,9 @@ def test_every_model_returns_probabilities(name):
 
     assert len(proba) == len(X)
     assert proba.min() >= 0 and proba.max() <= 1
+
+
+def test_unknown_model_name_raises_error():
+    config = load_config()
+    with pytest.raises(ValueError):
+        ModelTrainer("Not A Model", config)
