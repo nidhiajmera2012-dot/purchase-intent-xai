@@ -1,22 +1,20 @@
 import joblib
 import pandas as pd
 
-from src.data.loader import load_config
 from src.features.engineering import add_features
 from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
 
-config = load_config()
-pipeline = joblib.load("models/baseline.joblib")
+artifact = joblib.load("models/best_model.joblib")
+pipeline = artifact["pipeline"]
+feature_cols = artifact["feature_cols"]
+threshold = artifact["threshold"]
 
 
 def predict_session(session: dict) -> float:
     """Return the purchase probability for one session."""
-    row = add_features(pd.DataFrame([session]))
-    row = row[
-        config["categorical_cols"] + config["numeric_cols"] + config["engineered_cols"]
-    ]
+    row = add_features(pd.DataFrame([session]))[feature_cols]
     return float(pipeline.predict_proba(row)[0, 1])
 
 
@@ -41,7 +39,10 @@ if __name__ == "__main__":
         "Weekend": False,
     }
     probability = predict_session(session)
-    decision = (
-        "Likely to buy" if probability >= config["threshold"] else "Not likely to buy"
+    decision = "Send nudge" if probability >= threshold else "No nudge"
+    logger.info(
+        "Purchase probability: %.3f (threshold %.2f) -> %s",
+        probability,
+        threshold,
+        decision,
     )
-    logger.info("Purchase probability: %.3f -> %s", probability, decision)

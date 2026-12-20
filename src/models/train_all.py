@@ -1,3 +1,4 @@
+import mlflow
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import StratifiedKFold, train_test_split
@@ -50,6 +51,25 @@ def compare_models(X, y, config):
     return results.sort_values("pr_auc", ascending=False), out_of_fold
 
 
+def log_results_to_mlflow(results, config):
+    """Save one MLflow run per model with its cross-validation scores."""
+    mlflow.set_tracking_uri(config["mlflow_uri"])
+    mlflow.set_experiment(config["mlflow_experiment"])
+    uses_page_values = "PageValues" in config["numeric_cols"]
+
+    for name, row in results.iterrows():
+        with mlflow.start_run(run_name=f"cv-{name}"):
+            mlflow.log_params(
+                {
+                    "model": name,
+                    "cv_folds": config["cv_folds"],
+                    "page_values": uses_page_values,
+                    "stage": "comparison",
+                }
+            )
+            mlflow.log_metrics({k: float(v) for k, v in row.items()})
+
+
 if __name__ == "__main__":
     config = load_config()
     df = add_features(load_data(config))
@@ -68,6 +88,7 @@ if __name__ == "__main__":
 
     results, out_of_fold = compare_models(X_train, y_train, config)
     print(results.to_string())
+    log_results_to_mlflow(results, config)
 
     best = results.index[0]
     print(f"\nBest by PR-AUC: {best}")

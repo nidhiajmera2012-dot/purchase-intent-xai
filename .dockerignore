@@ -1,0 +1,14 @@
+venv/
+.git/
+.github/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+mlruns/
+mlflow.db
+catboost_info/
+notebooks/
+docs/
+tests/
+.env

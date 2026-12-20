@@ -7,7 +7,7 @@ cv_folds: 5
 purchase_value: 500
 intervention_cost: 50
 uplift: 1.0
-best_threshold: 0.27 
+best_threshold: 0.29
 
 categorical_cols:
   - OperatingSystems
@@ -42,3 +42,6 @@ log_transform_cols:
   - ProductRelated_Duration
   - TotalDuration
  
+mlflow_uri: sqlite:///mlflow.db
+mlflow_experiment: purchase-intent
+registered_model_name: purchase-intent-model

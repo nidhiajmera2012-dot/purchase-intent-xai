@@ -1,17 +1,13 @@
 from pathlib import Path
 
 import pandas as pd
-import yaml
 
+from src.config.settings import load_config
 from src.utils.logger import get_logger
 
+__all__ = ["load_config", "load_data"]
+
 logger = get_logger(__name__)
-
-
-def load_config(path: str = "src/config/config.yaml") -> dict:
-    """Read the YAML config file."""
-    with open(path) as f:
-        return yaml.safe_load(f)
 
 
 def load_data(config: dict) -> pd.DataFrame:

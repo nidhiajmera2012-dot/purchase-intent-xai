@@ -24,8 +24,8 @@ jobs:
       - name: Lint
         run: ruff check .
 
-      - name: Train baseline model
-        run: python -m src.models.train_baseline
+      - name: Train final model
+        run: python -m src.models.train_final
 
       - name: Run tests
         run: pytest
