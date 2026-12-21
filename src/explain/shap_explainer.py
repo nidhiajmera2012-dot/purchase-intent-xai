@@ -45,6 +45,20 @@ class ShapExplainer:
         values.columns = self.owner
         return values.T.groupby(level=0).sum().T[self.feature_cols]
 
+    def top_reasons(self, X: pd.DataFrame, top_n: int = 5) -> list:
+        """The features that moved the score of ONE session (X has one row) the most."""
+        values = self.shap_values(X).iloc[0]
+        order = values.abs().sort_values(ascending=False).index[:top_n]
+        return [
+            {
+                "feature": col,
+                "value": X.iloc[0][col],
+                "shap": float(values[col]),
+                "effect": "toward buying" if values[col] > 0 else "away from buying",
+            }
+            for col in order
+        ]
+
     def global_importance(self, X: pd.DataFrame) -> pd.Series:
         """Average size of the SHAP value for each feature (bigger = matters more)."""
         return self.shap_values(X).abs().mean().sort_values(ascending=False)
