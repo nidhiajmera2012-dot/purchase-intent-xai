@@ -1,5 +1,9 @@
 import joblib
-import matplotlib.pyplot as plt
+
+if __name__ == "__main__":
+    import matplotlib.pyplot as plt
+
+    config = load_config()
 import numpy as np
 import pandas as pd
 import shap
