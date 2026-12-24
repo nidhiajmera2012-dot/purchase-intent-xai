@@ -1,0 +1,19 @@
+﻿{
+  "Administrative": 2,
+  "Administrative_Duration": 45.0,
+  "Informational": 0,
+  "Informational_Duration": 0.0,
+  "ProductRelated": 18,
+  "ProductRelated_Duration": 612.4,
+  "BounceRates": 0.012,
+  "ExitRates": 0.024,
+  "PageValues": 28.5,
+  "SpecialDay": 0.0,
+  "Month": "Nov",
+  "OperatingSystems": 2,
+  "Browser": 2,
+  "Region": 1,
+  "TrafficType": 2,
+  "VisitorType": "Returning_Visitor",
+  "Weekend": false
+}

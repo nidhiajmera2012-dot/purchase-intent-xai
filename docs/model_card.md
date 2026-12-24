@@ -109,3 +109,48 @@ privacy review.
 - Every experiment is logged in MLflow (`python -m src.utils.mlflow_summary`).
 - Suggested next checks: a data-drift check, probability calibration, and
   review whenever the traffic mix or prices change.
+
+## Sample API Response (`POST /predict`)
+
+Captured from the FastAPI service (`Random Forest`, threshold `0.29`, cached explainer at startup):
+
+```json
+{
+  "prediction": 1,
+  "purchase_score": 0.4911,
+  "decision": "send_nudge",
+  "threshold": 0.29,
+  "confidence": "medium",
+  "top_reasons": [
+    {
+      "feature": "ExitRates",
+      "value": 0.024,
+      "effect": "toward buying",
+      "shap": 0.1018706415116974
+    },
+    {
+      "feature": "ProductRelated",
+      "value": 18,
+      "effect": "away from buying",
+      "shap": -0.06330416940670842
+    },
+    {
+      "feature": "TotalPages",
+      "value": 20,
+      "effect": "away from buying",
+      "shap": -0.06318577243478952
+    },
+    {
+      "feature": "BounceRates",
+      "value": 0.012,
+      "effect": "toward buying",
+      "shap": 0.0178920715656583
+    },
+    {
+      "feature": "Month",
+      "value": "Nov",
+      "effect": "away from buying",
+      "shap": -0.010092154954770782
+    }
+  ]
+}
