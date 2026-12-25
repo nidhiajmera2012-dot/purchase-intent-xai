@@ -1,3 +1,4 @@
+import os
 import time
 
 import joblib
@@ -14,8 +15,10 @@ from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
 
-MODEL_PATH = "models/best_model.joblib"
-
+MODEL_PATH = os.getenv("MODEL_PATH", "models/best_model.joblib")
+MLFLOW_TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI")
+MLFLOW_EXPERIMENT = os.getenv("MLFLOW_EXPERIMENT")
+REGISTERED_MODEL_NAME = os.getenv("REGISTERED_MODEL_NAME")
 
 def create_app(model_path: str = MODEL_PATH) -> FastAPI:
     config = load_config()

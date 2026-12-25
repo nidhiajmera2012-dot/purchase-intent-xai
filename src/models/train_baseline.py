@@ -22,7 +22,7 @@ from src.utils.logger import get_logger
 logger = get_logger(__name__)
 
 # 1. load config and data
-# 1. load config and data
+
 config = load_config()
 df = load_data(config)
 

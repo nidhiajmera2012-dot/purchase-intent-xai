@@ -65,7 +65,7 @@ accuracy and catches no buyers, so accuracy is not used to choose models.
 | LightGBM | 0.832 | 0.489 |
 | Decision Tree | 0.784 | 0.466 |
 
-<!-- Replace the "without" column with your own output from `python -m src.models.ablation`. -->
+
 
 Without `PageValues` every model drops by about 0.3. The top models are tied
 within the fold-to-fold spread (about 0.01 to 0.02). Whether `PageValues` is

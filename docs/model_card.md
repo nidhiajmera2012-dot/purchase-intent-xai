@@ -62,11 +62,10 @@ not exist early in a visit.
 
 | Group | Sessions | Buyers | Recall | Precision | PR-AUC |
 |---|---|---|---|---|---|
-| Returning visitors | [fill in] | [fill in] | [fill in] | [fill in] | [fill in] |
-| New visitors | [fill in] | [fill in] | [fill in] | [fill in] | [fill in] |
+| Returning visitors | [2083] | [349] | [0.880] | [0.300] | [0.574] |
+| New visitors | [287] | [25] | [0.840] | [0.196] | [0.228] |
 
-(Copy these from Cell 6 of `notebooks/04_xai.ipynb`. The "Other" group has too
-few buyers to judge.)
+(Copy these from Cell 6 of `notebooks/04_xai.ipynb`. The "Other" group (30 sessions, 3 buyers) has too few buyers to judge.)
 
 ## 6. How the model can be explained
 
