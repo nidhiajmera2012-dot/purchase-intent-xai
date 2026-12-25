@@ -232,7 +232,7 @@ the same scikit-learn version).
 ```
 python -m src.models.train_final
 docker build -f docker/Dockerfile.api -t purchase-intent-api .
-docker run -d --name pi-api -p 8000:8000 purchase-intent-api
+docker run -d --name pi-api -p 8000:8000 -v "${PWD}/models:/app/models:ro" purchase-intent-api
 ```
 
 GitHub Actions builds this image on every push, starts the container and checks
