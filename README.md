@@ -5,9 +5,9 @@ session behaviour data (12,000 sessions, about 15.7% convert). The goal is to
 find sessions worth a nudge (a discount or banner) while spending as little as
 possible on sessions that will not buy.
 
-**Status:** Weeks 1 and 2 of 4 done (data, features, six models, threshold,
-MLflow, final model). Explainability and the API come in Week 3, the dashboard
-and Docker in Week 4.
+**Status:** Weeks 1 to 3 of 4 done (data, features, six models, threshold,
+MLflow, final model, SHAP and LIME explanations, FastAPI service, Docker image).
+The dashboard, docker-compose and AWS notes come in Week 4.
 
 ## 1. Setup
 
@@ -30,6 +30,9 @@ python -m src.models.choose_threshold    # profit-based threshold + chart
 python -m src.models.train_final         # train final model, test it once, register it
 python -m src.models.predict             # score one example session
 python -m src.utils.mlflow_summary       # list MLflow runs and registered model
+python -m src.explain.shap_explainer     # global SHAP chart -> docs/shap_global.png
+python -m src.explain.explain_sessions   # explain 3 example sessions with SHAP and LIME
+python -m uvicorn src.api.main:app --port 8000   # start the API
 pytest                                   # run the tests
 ```
 
@@ -62,7 +65,7 @@ accuracy and catches no buyers, so accuracy is not used to choose models.
 | LightGBM | 0.832 | 0.489 |
 | Decision Tree | 0.784 | 0.466 |
 
-(Replace the "without" column with your own output from `ablation`.)
+<!-- Replace the "without" column with your own output from `python -m src.models.ablation`. -->
 
 Without `PageValues` every model drops by about 0.3. The top models are tied
 within the fold-to-fold spread (about 0.01 to 0.02). Whether `PageValues` is
@@ -123,18 +126,114 @@ not been checked for drift.
 ## 9. Project structure
 
 ```
-dataset/          data and data dictionary
-notebooks/        01_eda, 02_features, 03_modeling
-src/config/       config.yaml + typed settings loader
-src/data/         loading and validation
-src/preprocessing/ ColumnTransformer
-src/features/     behaviour features
-src/models/       trainer, evaluation, threshold, final training, prediction
-src/explain/      (Week 3)
-src/api/          (Week 3)
-src/utils/        logging, MLflow summary
-dashboard/        (Week 4)
-docker/           (Week 4)
-tests/            pytest suite
-docs/             charts and documentation
+dataset/             data and data dictionary
+notebooks/           01_eda, 02_features, 03_modeling, 04_xai
+src/config/          config.yaml + typed settings loader
+src/data/            loading and validation
+src/preprocessing/   ColumnTransformer
+src/features/        behaviour features
+src/models/          trainer, evaluation, threshold, final training, prediction
+src/explain/         SHAP and LIME explainers
+src/api/             FastAPI service (schemas and app)
+src/utils/           logging, MLflow summary
+dashboard/           (Week 4)
+docker/              Dockerfile for the API
+requirements-api.txt packages for the Docker image
+tests/               pytest suite
+docs/                charts, model card
 ```
+
+## 10. Explanations (SHAP and LIME)
+
+![SHAP global importance](docs/shap_global.png)
+
+- **SHAP** (main method) shows how much each behaviour pushed one session's
+  score up or down. Values are added up per original feature, so there is one
+  number for `Browser`, not one per encoded column. A test checks that the
+  pushes add up to the model's score.
+- **LIME** is a second, independent opinion. On 20 random test sessions the two
+  methods shared about 3 of their top 5 features on average. They agree on
+  clear cases and disagree more on borderline ones, so SHAP is the one to trust.
+- Overall, the strongest drivers are product pages viewed, total pages, exit
+  rate and bounce rate.
+- Details, limits and intended use: [docs/model_card.md](docs/model_card.md).
+  Worked examples: `notebooks/04_xai.ipynb`.
+
+## 11. API
+
+Start it (train the model first with `python -m src.models.train_final`):
+
+```
+python -m uvicorn src.api.main:app --port 8000
+```
+
+Open http://127.0.0.1:8000/docs for an interactive page.
+
+| Endpoint | What it does |
+|---|---|
+| `GET /health` | Says the service is ready, with the model name and threshold |
+| `POST /predict` | Scores one session and explains the score |
+
+Example request (PowerShell):
+
+```
+$body = @{
+    Administrative = 2; Administrative_Duration = 60.0
+    Informational = 0; Informational_Duration = 0.0
+    ProductRelated = 40; ProductRelated_Duration = 1500.0
+    BounceRates = 0.01; ExitRates = 0.02; SpecialDay = 0.0
+    Month = "Nov"; OperatingSystems = 2; Browser = 2; Region = 1; TrafficType = 2
+    VisitorType = "Returning_Visitor"; Weekend = $false
+} | ConvertTo-Json
+Invoke-RestMethod -Uri http://127.0.0.1:8000/predict -Method Post -Body $body -ContentType "application/json" | ConvertTo-Json -Depth 5
+```
+
+Example response (shortened to 3 reasons; exact numbers depend on the trained
+model):
+
+```
+{
+  "prediction": 1,
+  "purchase_score": 0.7708,
+  "decision": "send_nudge",
+  "threshold": 0.29,
+  "confidence": "high",
+  "top_reasons": [
+    {"feature": "ProductRelated", "value": 40, "effect": "toward buying", "shap": 0.107},
+    {"feature": "TotalPages", "value": 42, "effect": "toward buying", "shap": 0.095},
+    {"feature": "ExitRates", "value": 0.02, "effect": "toward buying", "shap": 0.052}
+  ]
+}
+```
+
+- `purchase_score` is a score from 0 to 1, **not** a true probability
+  (class weights make the average score about 0.5).
+- `confidence` shows how far the score is from the threshold:
+  high (0.3 or more), medium (0.1 or more), low (less).
+- The input form is built from the columns the saved model uses. `PageValues` is
+  not used, so it is optional and ignored if sent.
+
+How the API handles bad input:
+
+| Input | Result |
+|---|---|
+| Negative count or time, rate above 1, text in a number field | 422 with the field name |
+| Missing field | 422 naming the field |
+| `Infinity` or `NaN` | 422 (it never crashes the service) |
+| A browser, month or visitor type never seen in training | Works, the model ignores it |
+| Model file missing at start | Clear message: train it first |
+
+## 12. Docker
+
+The image holds only the API and its 9 packages (`requirements-api.txt`, pinned
+to the same versions used for training, because a saved model only loads with
+the same scikit-learn version).
+
+```
+python -m src.models.train_final
+docker build -f docker/Dockerfile.api -t purchase-intent-api .
+docker run -d --name pi-api -p 8000:8000 purchase-intent-api
+```
+
+GitHub Actions builds this image on every push, starts the container and checks
+that `/health` answers.

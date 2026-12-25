@@ -1,5 +1,6 @@
 import joblib
 import numpy as np
+import pandas as pd
 
 from src.config.settings import load_config
 from src.data.loader import load_data
@@ -49,3 +50,20 @@ def test_lime_returns_requested_number_of_features():
     reasons = lime_explainer.top_reasons(X.head(1), top_n=4, num_samples=300)
     assert len(reasons) == 4
     assert all(r["feature"] in cols for r in reasons)
+
+
+def test_global_importance_is_sorted_and_covers_every_feature():
+    pipeline, cols, X = load_parts()
+    importance = ShapExplainer(pipeline, cols).global_importance(X)
+    assert sorted(importance.index) == sorted(cols)
+    assert list(importance.values) == sorted(importance.values, reverse=True)
+
+
+def test_lime_encode_then_decode_gives_back_the_same_table():
+    config = load_config()
+    pipeline, cols, X = load_parts()
+    train_X = add_features(load_data(config))[cols].head(500)
+    lime_explainer = LimeExplainer(pipeline, cols, config["categorical_cols"], train_X)
+    sample = X.head(20).reset_index(drop=True)
+    decoded = lime_explainer.decode(lime_explainer.encode(sample))
+    pd.testing.assert_frame_equal(decoded, sample, check_dtype=False)
