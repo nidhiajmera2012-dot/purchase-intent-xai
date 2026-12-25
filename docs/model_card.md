@@ -81,7 +81,7 @@ few buyers to judge.)
 
 1. **No `PageValues`.** Scores are far lower than the 0.84 reached with it.
 2. **The score is not a probability.** Class weights make the average score
-   about 0.5, not the real purchase rate of 16%. Use it to rank and compare,
+   about 0.34, not the real purchase rate of 16%. Use it to rank and compare,
    not to quote a chance of buying.
 3. **Low precision.** Only about 29% of flagged sessions buy, so most nudges
    go to non-buyers. This is accepted because a purchase is worth ten times a

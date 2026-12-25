@@ -207,7 +207,7 @@ model):
 ```
 
 - `purchase_score` is a score from 0 to 1, **not** a true probability
-  (class weights make the average score about 0.5).
+  (class weights make the average score about 0.34).
 - `confidence` shows how far the score is from the threshold:
   high (0.3 or more), medium (0.1 or more), low (less).
 - The input form is built from the columns the saved model uses. `PageValues` is
