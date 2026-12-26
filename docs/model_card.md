@@ -6,7 +6,7 @@
 - **Type:** Random Forest classifier inside a scikit-learn pipeline (one-hot
   encoding for categories, log transform and scaling for numbers, class
   weights for the imbalance)
-- **Author:** [your name], December 2026
+- **Author:** [Nidhi_Ajmera], December 2026
 - **Inputs:** 16 raw session behaviour fields and 3 engineered features
   (`TotalPages`, `TotalDuration`, `ProductPageShare`). `PageValues` is
   deliberately **not used**.
@@ -65,7 +65,7 @@ not exist early in a visit.
 | Returning visitors | [2083] | [349] | [0.880] | [0.300] | [0.574] |
 | New visitors | [287] | [25] | [0.840] | [0.196] | [0.228] |
 
-(Copy these from Cell 6 of `notebooks/04_xai.ipynb`. The "Other" group (30 sessions, 3 buyers) has too few buyers to judge.)
+The "Other" group (30 sessions, 3 buyers) has too few buyers to judge.
 
 ## 6. How the model can be explained
 
