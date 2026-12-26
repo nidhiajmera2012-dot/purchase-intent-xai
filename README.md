@@ -256,3 +256,9 @@ docker compose up --build
 
 - Dashboard: http://localhost:8501
 - API docs: http://localhost:8000/docs
+
+## 14. Scope changes
+
+- The API returns an uncalibrated purchase score, not a true conversion probability.
+- The final model does not use `PageValues`, because it may not be known at scoring time.
+- AWS deployment steps are documented but have not been run.
