@@ -5,9 +5,13 @@ session behaviour data (12,000 sessions, about 15.7% convert). The goal is to
 find sessions worth a nudge (a discount or banner) while spending as little as
 possible on sessions that will not buy.
 
-**Status:** Weeks 1 to 3 of 4 done (data, features, six models, threshold,
-MLflow, final model, SHAP and LIME explanations, FastAPI service, Docker image).
-The dashboard, docker-compose and AWS notes come in Week 4.
+**Status:** The pipeline, API, dashboard, Docker Compose setup and CI are built.
+AWS deployment steps are written but have not been run.
+
+- [Install, user and API guides](docs/guides.md)
+- [Architecture and workflow diagrams](docs/architecture.md)
+- [Model card](docs/model_card.md)
+- [AWS deployment](docs/aws_deployment.md)
 
 ## 1. Setup
 
@@ -28,11 +32,13 @@ python -m src.models.tune                # tune XGBoost and LightGBM
 python -m src.models.importance          # feature importance, two methods
 python -m src.models.choose_threshold    # profit-based threshold + chart
 python -m src.models.train_final         # train final model, test it once, register it
+python -m src.models.save_reports        # rebuild the dashboard reports
 python -m src.models.predict             # score one example session
 python -m src.utils.mlflow_summary       # list MLflow runs and registered model
 python -m src.explain.shap_explainer     # global SHAP chart -> docs/shap_global.png
 python -m src.explain.explain_sessions   # explain 3 example sessions with SHAP and LIME
 python -m uvicorn src.api.main:app --port 8000   # start the API
+streamlit run dashboard/app.py           # start the dashboard (second window)
 pytest                                   # run the tests
 ```
 
@@ -136,11 +142,12 @@ src/models/          trainer, evaluation, threshold, final training, prediction
 src/explain/         SHAP and LIME explainers
 src/api/             FastAPI service (schemas and app)
 src/utils/           logging, MLflow summary
-dashboard/           (Week 4)
-docker/              Dockerfile for the API
+dashboard/           Streamlit dashboard
+reports/             saved results the dashboard reads
+docker/              Dockerfiles for the API and dashboard
 requirements-api.txt packages for the Docker image
 tests/               pytest suite
-docs/                charts, model card
+docs/                guides, diagrams, model card, charts
 ```
 
 ## 10. Explanations (SHAP and LIME)
@@ -225,7 +232,7 @@ How the API handles bad input:
 
 ## 12. Docker
 
-The image holds only the API and its 9 packages (`requirements-api.txt`, pinned
+The API image holds only the API and its 9 packages (`requirements-api.txt`, pinned
 to the same versions used for training, because a saved model only loads with
 the same scikit-learn version).
 
@@ -238,7 +245,7 @@ docker run -d --name pi-api -p 8000:8000 -v "${PWD}/models:/app/models:ro" purch
 GitHub Actions builds this image on every push, starts the container and checks
 that `/health` answers.
 
-## Run the API and dashboard with Docker
+## 13. Run the API and dashboard with Docker
 
 Train the model first, then start both containers:
 
