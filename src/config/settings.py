@@ -33,6 +33,10 @@ def load_config(path: str = CONFIG_PATH) -> dict:
     with open(path) as f:
         raw = yaml.safe_load(f)
         raw["mlflow_uri"] = os.getenv("MLFLOW_TRACKING_URI", raw.get("mlflow_uri"))
-        raw["mlflow_experiment"] = os.getenv("MLFLOW_EXPERIMENT", raw.get("mlflow_experiment"))
-        raw["registered_model_name"] = os.getenv("REGISTERED_MODEL_NAME", raw.get("registered_model_name"))
+        raw["mlflow_experiment"] = os.getenv(
+            "MLFLOW_EXPERIMENT", raw.get("mlflow_experiment")
+        )
+        raw["registered_model_name"] = os.getenv(
+            "REGISTERED_MODEL_NAME", raw.get("registered_model_name")
+        )
     return Settings(**raw).model_dump()
