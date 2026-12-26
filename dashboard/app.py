@@ -1,5 +1,6 @@
 import json
 import os
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -9,6 +10,10 @@ import streamlit as st
 from helpers import conversion_by, funnel_counts
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from src.data.loader import load_config, load_data
+
 REPORTS = ROOT / "reports"
 API = os.getenv("API_URL", "http://127.0.0.1:8000")
 COUNTS = ["Administrative", "Informational", "ProductRelated"]
@@ -29,7 +34,9 @@ st.set_page_config(page_title="Purchase intent", layout="wide")
 
 @st.cache_data
 def sessions():
-    return pd.read_csv(ROOT / "dataset" / "ecommerce_sessions.csv")
+    config = load_config()
+    config["data_path"] = ROOT / config["data_path"]
+    return load_data(config)
 
 
 def report(name):
