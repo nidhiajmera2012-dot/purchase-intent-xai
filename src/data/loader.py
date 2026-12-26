@@ -12,7 +12,7 @@ logger = get_logger(__name__)
 
 
 def load_data(config: dict[str, Any]) -> pd.DataFrame:
-    """Load the CSV and check that the expected columns exist."""
+    """Load the CSV, check the expected columns and report bad rows."""
     csv_path = Path(config["data_path"])
 
     if not csv_path.exists():
@@ -30,6 +30,13 @@ def load_data(config: dict[str, Any]) -> pd.DataFrame:
     if missing:
         logger.error("Missing columns: %s", missing)
         raise ValueError(f"Missing columns: {missing}")
+
+    duplicates = int(df.duplicated().sum())
+    missing_values = int(df.isna().sum().sum())
+    if duplicates or missing_values:
+        logger.warning(
+            "Found %d duplicate rows and %d missing values", duplicates, missing_values
+        )
 
     logger.info("Loaded %d rows and %d columns", df.shape[0], df.shape[1])
 
