@@ -237,3 +237,15 @@ docker run -d --name pi-api -p 8000:8000 -v "${PWD}/models:/app/models:ro" purch
 
 GitHub Actions builds this image on every push, starts the container and checks
 that `/health` answers.
+
+## Run the API and dashboard with Docker
+
+Train the model first, then start both containers:
+
+```
+python -m src.models.train_final
+docker compose up --build
+```
+
+- Dashboard: http://localhost:8501
+- API docs: http://localhost:8000/docs
