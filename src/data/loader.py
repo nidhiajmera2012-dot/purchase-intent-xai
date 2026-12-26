@@ -32,4 +32,5 @@ def load_data(config: dict[str, Any]) -> pd.DataFrame:
         raise ValueError(f"Missing columns: {missing}")
 
     logger.info("Loaded %d rows and %d columns", df.shape[0], df.shape[1])
+
     return df

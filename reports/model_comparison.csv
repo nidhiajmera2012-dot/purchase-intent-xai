@@ -1,0 +1,13 @@
+model,pr_auc,recall,precision,f1,roc_auc,accuracy,pr_auc_std,pagevalues
+XGBoost,0.84,0.889,0.638,0.743,0.966,0.903,0.009,with
+CatBoost,0.835,0.863,0.666,0.752,0.965,0.91,0.015,with
+LightGBM,0.832,0.81,0.695,0.748,0.964,0.914,0.004,with
+Random Forest,0.825,0.909,0.623,0.74,0.961,0.899,0.012,with
+Logistic Regression,0.802,0.875,0.65,0.746,0.958,0.906,0.024,with
+Decision Tree,0.784,0.923,0.579,0.711,0.956,0.882,0.021,with
+Random Forest,0.528,0.634,0.445,0.522,0.826,0.818,0.026,without
+Logistic Regression,0.523,0.726,0.372,0.492,0.825,0.764,0.02,without
+XGBoost,0.507,0.653,0.397,0.494,0.818,0.79,0.027,without
+CatBoost,0.503,0.607,0.443,0.512,0.813,0.818,0.024,without
+LightGBM,0.493,0.56,0.454,0.502,0.81,0.825,0.029,without
+Decision Tree,0.466,0.729,0.346,0.469,0.807,0.741,0.019,without
